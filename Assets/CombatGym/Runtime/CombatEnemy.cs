@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Jimmy.Combat
 {
     public enum EnemyState { Idle, Telegraph, Recovering, Dead }
-    [RequireComponent(typeof(CombatHealth))]
+    [RequireComponent(typeof(CombatHealth), typeof(PhysicsDeath))]
     public sealed class CombatEnemy : MonoBehaviour
     {
         public EnemySettings settings;

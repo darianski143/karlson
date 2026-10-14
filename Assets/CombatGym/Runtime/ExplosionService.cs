@@ -40,7 +40,7 @@ namespace Jimmy.Combat
                 {
                     collider = collider, point = point,
                     damage = new DamageHit(settings.damage * strength * (covered ? settings.coveredDamageScale : 1) *
-                        (self ? settings.ownerDamageScale : 1), point, direction, owner, chainDepth),
+                        (self ? settings.ownerDamageScale : 1), point, direction, owner, chainDepth, DamageCause.Explosion),
                     impulse = impulseDirection * settings.impulse * strength * (covered ? settings.coveredImpulseScale : 1)
                 });
             }
@@ -53,6 +53,12 @@ namespace Jimmy.Combat
                     if (owner == null || !effect.collider.transform.IsChildOf(owner.transform)) hitOther = true;
                 }
             CombatEffects.Instance?.Explosion(center, settings.radius);
+            foreach (var feedback in Object.FindObjectsByType<CombatFeedback>(FindObjectsSortMode.None))
+                if (feedback.settings != null)
+                {
+                    float strength = Mathf.Clamp01(1 - Vector3.Distance(feedback.transform.position, center) / feedback.settings.explosionShakeRange);
+                    feedback.TriggerShake(feedback.settings.explosionShake * strength, feedback.settings.explosionShakeDuration);
+                }
             if (hitOther && owner != null) owner.GetComponent<PlayerCombat>()?.ConfirmHit();
             float speed = owner != null && owner.TryGetComponent<RigidbodyMotor>(out var motor) ? motor.Velocity.magnitude : 0;
             TimeDirector.Moment(chainDepth > 0 ? CombatMoment.ChainExplosion : CombatMoment.Boost, speed);

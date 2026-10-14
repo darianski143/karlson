@@ -31,6 +31,7 @@ namespace Jimmy.Combat.Tests
             Assert.That(combat.Equipped.kind, Is.EqualTo(WeaponKind.Pistol));
             var pickup = GameObject.Find("Shotgun pickup").GetComponent<WeaponPickup>();
             motor.Teleport(pickup.transform.position - Vector3.up * 0.6f);
+            Assert.That(pickup.Collect(combat), Is.True);
             yield return Advance(0.12f);
             Assert.That(pickup.Collected, Is.True);
             Assert.That(combat.Equipped.kind, Is.EqualTo(WeaponKind.Shotgun));

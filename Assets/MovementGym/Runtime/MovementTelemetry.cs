@@ -21,7 +21,7 @@ namespace Jimmy.Movement
                 $"State {motor.State}   Ground {motor.IsGrounded}\n" + extra +
                 "WASD / stick: move | mouse / stick: look | Space / A: jump\n" +
                 "C / Ctrl / B: crouch + slide | RMB / LB: hold grapple\n" +
-                "R: reset | F3: telemetry | Esc: release cursor | click: capture");
+                "T: reset | F3: telemetry | Esc: release cursor | click: capture");
 
         }
     }

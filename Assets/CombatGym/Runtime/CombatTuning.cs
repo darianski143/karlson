@@ -6,6 +6,23 @@ namespace Jimmy.Combat
     {
         public WeaponDefinition[] weapons;
         public bool unlockAll;
+        [Header("Style score")]
+        [Min(0)] public int baseKillPoints = 50, slideKillPoints = 100, airKillPoints = 75, wallrunKillPoints = 125, throwKillPoints = 150;
+        [Min(0.01f)] public float comboWindow = 2.5f;
+        [Min(0)] public float comboStep = 0.5f;
+        [Min(1)] public float maximumCombo = 2;
+        [Min(0.1f)] public float feedDuration = 2;
+        [Min(1)] public int maximumFeedEntries = 4;
+        [Min(0)] public float feedRiseSpeed = 8;
+        [Header("Procedural shake")]
+        [Min(0)] public float shotShake = 0.35f, throwShake = 0.8f, explosionShake = 1.6f;
+        [Min(0)] public float shotShakeDuration = 0.09f, throwShakeDuration = 0.14f, explosionShakeDuration = 0.3f;
+        [Min(0.01f)] public float explosionShakeRange = 25;
+        [Min(0)] public float shakePosition = 0.025f;
+        [Min(0)] public float maximumShake = 2;
+        public AudioClip emptyClick;
+        [Range(0, 1)] public float emptyClickVolume = 0.15f;
+        [Min(0)] public float emptyFeedbackDuration = 0.4f;
         [Range(0, 1)] public float cameraIntensity = 0.5f;
         [Min(0)] public float cameraRecovery = 12;
         [Range(0, 10)] public float maximumViewKick = 4;

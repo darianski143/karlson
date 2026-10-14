@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 961e3dab2c4242aa8c34ccec7eec273f, type: 3}
+  m_Name: PhysicalPistolPilot
+  m_EditorClassIdentifier: CombatGym.Runtime::Jimmy.Combat.PhysicalWeaponSettings
+  pistol: {fileID: 11400000, guid: b9f3fc41ab1851f4a8749e5533a9dcef, type: 2}
+  material: {fileID: 2100000, guid: 7edbf0206bf4e7940bfbb19a2bbf9b03, type: 2}
+  homePosition: {x: -8, y: 0.6, z: -6}
+  colliderSize: {x: 0.22, y: 0.45, z: 0.6}
+  heldPosition: {x: 0.3, y: -0.25, z: 0.6}
+  heldEuler: {x: 0, y: 0, z: 0}
+  mass: 1
+  pickupRange: 3
+  throwSpeed: 18
+  throwSpin: 6
+  throwSpawnDistance: 0.8
+  collisionSkin: 0.02
+  pickupLockSeconds: 0.4
+  ownerCollisionGrace: 0.3
+  rescueBelowY: -10
+  rescueHorizontalRange: 250
+  pilotOrRecallKey: 97
+  pickupKey: 19
+  throwKey: 21
+  stowKey: 22

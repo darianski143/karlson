@@ -4,6 +4,15 @@ namespace Jimmy.Combat
     [CreateAssetMenu(menuName = "Jimmy/Combat/Weapon")]
     public sealed class WeaponDefinition : ScriptableObject
     {
+        [Min(0)] public int magazineCapacity = 6;
+        [Header("Physical model and flip reload")]
+        public GameObject viewModelPrefab;
+        public Vector3 bodySize = new Vector3(0.22f, 0.45f, 0.6f);
+        public Vector3 triggerGuardPivot = new Vector3(0, -0.1f, -0.1f);
+        [Min(1)] public float flipSpeed = 720f;
+        [Min(1)] public float flipReturnSpeed = 24f;
+        public AudioClip chamberClip;
+        [Range(0, 1)] public float chamberVolume = 0.2f;
         public WeaponKind kind;
         public string displayName = "Pistol";
         [Min(0)] public float damage = 40;

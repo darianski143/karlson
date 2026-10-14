@@ -37,7 +37,9 @@ namespace Jimmy.Combat.Tests
             var obj = new GameObject("Combat player"); obj.SetActive(false);
             obj.AddComponent<Rigidbody>(); obj.AddComponent<CapsuleCollider>();
             var motor = obj.AddComponent<RigidbodyMotor>(); motor.settings = Config<MovementSettings>();
-            obj.AddComponent<FpsInputView>(); obj.AddComponent<PhysicsImpulseBody>();
+            var view = obj.AddComponent<FpsInputView>();
+            var camera = new GameObject("View").AddComponent<Camera>(); camera.transform.SetParent(obj.transform, false); view.playerCamera = camera;
+            obj.AddComponent<PhysicsImpulseBody>();
             obj.SetActive(true); motor.Initialize(); obj.transform.position = Vector3.up * 5;
             motor.Teleport(Vector3.up * 5); Physics.SyncTransforms(); return motor;
         }

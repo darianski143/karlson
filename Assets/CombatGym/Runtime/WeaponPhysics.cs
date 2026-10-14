@@ -8,6 +8,32 @@ namespace Jimmy.Combat
     }
     public static class WeaponPhysics
     {
+        public static float ImpactDamage(PhysicalWeaponSettings settings, Vector3 velocity)
+        {
+            float speed = velocity.magnitude;
+            return speed < settings.minimumImpactSpeed ? 0 : Mathf.Clamp(speed * settings.damagePerSpeed, 0, settings.maximumImpactDamage);
+        }
+        public static bool ThrownImpact(PhysicalWeaponSettings settings, Collider collider, Vector3 point, Vector3 velocity, GameObject owner)
+        {
+            if (collider == null) return false;
+            var health = collider.GetComponentInParent<CombatHealth>();
+            var targetBody = collider.attachedRigidbody;
+            float mass = health != null && health.settings != null ? health.settings.corpseMass : targetBody != null ? targetBody.mass : 1;
+            var impulse = velocity.normalized * Mathf.Clamp(velocity.magnitude * settings.impulsePerSpeed, 0, settings.maximumImpactImpulse);
+            if (health == null || !health.ReceiveDamage(new DamageHit(ImpactDamage(settings, velocity), point, velocity.normalized, owner,
+                cause: DamageCause.GunThrow, impulse: impulse / Mathf.Max(0.1f, mass)))) return false;
+            var body = collider.attachedRigidbody;
+            if (body != null && !(health.IsDead && health.GetComponent<PhysicsDeath>() != null))
+            {
+                if (body.isKinematic && collider.GetComponentInParent<CombatEnemy>() != null)
+                { body.isKinematic = false; body.useGravity = true; }
+                if (!body.isKinematic) body.AddForceAtPosition(velocity.normalized *
+                    Mathf.Clamp(velocity.magnitude * settings.impulsePerSpeed, 0, settings.maximumImpactImpulse), point, ForceMode.Impulse);
+            }
+            TimeDirector.Instance?.TriggerHitStop(settings.hitStopDuration, settings.hitStopScale);
+            if (owner != null) owner.GetComponent<CombatFeedback>()?.Hit();
+            return true;
+        }
         public static Vector3 PelletDirection(Vector3 forward, int index, int count, float spreadDegrees)
         {
             if (count <= 1 || spreadDegrees <= 0) return forward.normalized;

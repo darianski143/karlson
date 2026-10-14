@@ -54,7 +54,7 @@ namespace Jimmy.Run
         public bool BeginRun() => Session.Begin(Now);
         private void Update()
         {
-            if (Keyboard.current?.rKey.wasPressedThisFrame == true || Gamepad.current?.startButton.wasPressedThisFrame == true)
+            if (Keyboard.current?.tKey.wasPressedThisFrame == true || Gamepad.current?.startButton.wasPressedThisFrame == true)
             {
                 RestartRun(); return;
             }

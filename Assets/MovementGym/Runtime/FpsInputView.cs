@@ -49,7 +49,7 @@ namespace Jimmy.Movement
         {
             if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) { Capture(false); motor.ClearInput(); }
             else if (!captured && Mouse.current?.leftButton.wasPressedThisFrame == true) Capture(true);
-            if (!externalRespawnControl && (transform.position.y < -12 || (captured && Keyboard.current?.rKey.wasPressedThisFrame == true)))
+            if (!externalRespawnControl && (transform.position.y < -12 || (captured && Keyboard.current?.tKey.wasPressedThisFrame == true)))
             {
                 motor.Teleport(spawnPosition);
                 yaw = pitch = 0;

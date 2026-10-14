@@ -27,7 +27,10 @@ namespace Jimmy.Combat
             if (Health <= 0)
             {
                 IsDead = true;
-                GetComponent<PhysicsDeath>()?.Activate();
+                var death = GetComponent<PhysicsDeath>();
+                if (death == null && GetComponent<CombatEnemy>() != null) death = gameObject.AddComponent<PhysicsDeath>();
+                if (death != null) death.Activate(hit);
+                CombatScoreDirector.EnemyKilled(this, hit);
             }
             return true;
         }

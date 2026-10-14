@@ -30,7 +30,11 @@ namespace Jimmy.Combat
         }
         public static bool Deliver(Collider collider, DamageHit hit, Vector3 impulse)
         {
-            bool accepted = Find<IDamageable>(collider)?.ReceiveDamage(hit) ?? false;
+            var health = Find<CombatHealth>(collider);
+            bool wasDead = health != null && health.IsDead;
+            bool accepted = Find<IDamageable>(collider)?.ReceiveDamage(hit.WithImpulse(impulse)) ?? false;
+            // PhysicsDeath owns the lethal impulse; do not apply it twice.
+            if (accepted && health != null && !wasDead && health.IsDead && health.GetComponent<PhysicsDeath>() != null) return true;
             var receiver = Find<IImpulseReceiver>(collider);
             if (receiver != null) receiver.ApplyImpulse(impulse, hit.Point);
             else if (collider.attachedRigidbody != null && !collider.attachedRigidbody.isKinematic)

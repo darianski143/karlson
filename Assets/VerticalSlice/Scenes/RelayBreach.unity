@@ -3521,7 +3521,7 @@ GameObject:
   m_Layer: 0
   m_Name: 'GREEN: SAFE  /  CYAN: FAST  /  AMBER: BOOST
 
-    Recover the core. Reach extraction. R / Start retries.'
+    Recover the core. Reach extraction. T / Start retries.'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3552,7 +3552,7 @@ TextMesh:
   m_GameObject: {fileID: 712869241}
   m_Text: 'GREEN: SAFE  /  CYAN: FAST  /  AMBER: BOOST
 
-    Recover the core. Reach extraction. R / Start retries.'
+    Recover the core. Reach extraction. T / Start retries.'
   m_OffsetZ: 0
   m_CharacterSize: 0.065
   m_LineSpacing: 1

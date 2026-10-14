@@ -8,6 +8,8 @@ namespace Jimmy.Combat
         public bool instantDeath;
         [Min(0)] public float playerRespawnDelay = 0.6f;
         [Min(0.1f)] public float corpseMass = 15;
+        [Min(0)] public float minimumDeathVelocity = 5;
+        [Min(0)] public float deathLift = 1.5f;
         [Min(0)] public float corpseAngularDamping = 2;
         [Min(0.1f)] public float corpseMaximumAngularSpeed = 8;
     }

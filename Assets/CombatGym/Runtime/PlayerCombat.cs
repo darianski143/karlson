@@ -9,72 +9,127 @@ namespace Jimmy.Combat
     public sealed class PlayerCombat : MonoBehaviour
     {
         public CombatTuning tuning;
+        // Existing serialized models are templates only; never equipped independently.
         public GameObject[] weaponModels;
         public CombatFeedback feedback;
-        public WeaponDefinition Equipped => tuning != null && tuning.weapons != null && index >= 0 && index < tuning.weapons.Length ? tuning.weapons[index] : null;
+        public PhysicalPistolPilot PhysicalPilot { get; private set; }
+        public PhysicalWeapon EquippedInstance => PhysicalPilot != null ? PhysicalPilot.InventoryWeapon : null;
+        public WeaponDefinition Equipped => EquippedInstance != null ? EquippedInstance.Runtime.Definition : null;
+        public int EquippedAmmo => EquippedInstance != null ? EquippedInstance.Runtime.MagazineRounds : 0;
+        public bool IsReloading => EquippedInstance != null && EquippedInstance.IsReloading;
         public int ShotsFired { get; private set; }
         public int LastPelletHits { get; private set; }
-        private bool[] unlocked;
-        private int index;
+        public int DryFireCount { get; private set; }
         private float nextShotAt;
         private FpsInputView view;
         private RigidbodyMotor motor;
         private InputAction attack, next, previous;
+        internal void BindPhysicalPilot(PhysicalPistolPilot pilot) { PhysicalPilot = pilot; RefreshWeaponModels(); }
         private void Awake() => Initialize();
+        private void Start() => Initialize();
+        private void OnEnable() => Initialize();
         public void Initialize()
         {
-            if (unlocked != null || tuning == null || tuning.weapons == null || tuning.weapons.Length == 0) return;
-            motor = GetComponent<RigidbodyMotor>(); view = GetComponent<FpsInputView>();
-            unlocked = new bool[tuning.weapons.Length];
-            for (int i = 0; i < unlocked.Length; i++) unlocked[i] = i == 0 || tuning.unlockAll;
-            if (view.ActiveActions != null)
+            if (motor == null) motor = GetComponent<RigidbodyMotor>();
+            if (view == null) view = GetComponent<FpsInputView>();
+            if (view != null && view.ActiveActions != null)
             {
                 attack = view.ActiveActions.FindAction("Player/Attack");
                 next = view.ActiveActions.FindAction("Player/Next");
                 previous = view.ActiveActions.FindAction("Player/Previous");
             }
-            Equip(0);
+            if (tuning == null || tuning.weapons == null || tuning.weapons.Length == 0) return;
+            if (PhysicalPilot == null) PhysicalPilot = GetComponent<PhysicalPistolPilot>() ?? gameObject.AddComponent<PhysicalPistolPilot>();
+            PhysicalPilot.InitializeLoadout();
+            var score = GetComponent<CombatScoreDirector>() ?? gameObject.AddComponent<CombatScoreDirector>();
+            score.settings = tuning;
+            RefreshWeaponModels();
+        }
+        internal void RefreshWeaponModels()
+        {
+            if (weaponModels == null) return;
+            foreach (var model in weaponModels) if (model != null && model.activeSelf) model.SetActive(false);
         }
         public bool Equip(int slot)
         {
-            if (unlocked == null || slot < 0 || slot >= unlocked.Length || !unlocked[slot]) return false;
-            index = slot;
-            if (weaponModels != null)
-                for (int i = 0; i < weaponModels.Length; i++) if (weaponModels[i] != null) weaponModels[i].SetActive(i == index);
-            return true;
+            Initialize();
+            return tuning != null && tuning.weapons != null && slot >= 0 && slot < tuning.weapons.Length &&
+                PhysicalPilot != null && PhysicalPilot.Equip(tuning.weapons[slot], Time.time);
         }
         public bool Pickup(WeaponDefinition definition)
         {
             Initialize();
-            if (unlocked == null) return false;
-            int slot = Array.IndexOf(tuning.weapons, definition);
-            if (slot < 0) return false;
-            unlocked[slot] = true; return Equip(slot);
+            return definition != null && PhysicalPilot != null && PhysicalPilot.Equip(definition, Time.time);
         }
         private void Cycle(int direction)
         {
-            for (int offset = 1; offset <= unlocked.Length; offset++)
-                if (Equip((index + direction * offset + unlocked.Length) % unlocked.Length)) return;
+            int index = Array.IndexOf(tuning.weapons, Equipped);
+            for (int offset = 1; offset <= tuning.weapons.Length; offset++)
+                if (Equip((index + direction * offset + tuning.weapons.Length * 2) % tuning.weapons.Length)) return;
+        }
+        public bool BeginReload()
+        {
+            Initialize();
+            if (TryGetComponent<CombatHealth>(out var health) && health.IsDead) return false;
+            return EquippedInstance != null && EquippedInstance.BeginReload();
+        }
+        public bool TryThrow(float now)
+        {
+            Initialize();
+            if (TryGetComponent<CombatHealth>(out var health) && health.IsDead) return false;
+            return PhysicalPilot != null && PhysicalPilot.TryThrow(now);
         }
         private void Update()
         {
             Initialize();
-            if (unlocked == null || !view.InputCaptured || !view.enabled) return;
-            var health = GetComponent<CombatHealth>();
-            if (health != null && health.IsDead) return;
+            var keys = Keyboard.current;
+            bool reloadPressed = keys != null && keys.rKey.wasPressedThisFrame;
+            if (reloadPressed)
+                Debug.Log("[PlayerCombat] Tasta R apasata. Ammo: " + EquippedAmmo + "/" + (Equipped != null ? Equipped.magazineCapacity : 0), this);
+            if (view == null || view.playerCamera == null || !view.InputCaptured || !view.enabled)
+            {
+                if (reloadPressed) Debug.Log("[PlayerCombat] Reload ignorat: controlul FPS nu este activ/capturat.", this);
+                return;
+            }
+            if (TryGetComponent<CombatHealth>(out var health) && health.IsDead)
+            { EquippedInstance?.CancelReload(); return; }
             if (next?.WasPressedThisFrame() == true) Cycle(1);
             if (previous?.WasPressedThisFrame() == true) Cycle(-1);
-            if (Keyboard.current?.digit1Key.wasPressedThisFrame == true) Equip(0);
-            if (Keyboard.current?.digit2Key.wasPressedThisFrame == true) Equip(1);
-            if (Keyboard.current?.digit3Key.wasPressedThisFrame == true) Equip(2);
+            if (keys?.digit1Key.wasPressedThisFrame == true) Equip(0);
+            if (keys?.digit2Key.wasPressedThisFrame == true) Equip(1);
+            if (keys?.digit3Key.wasPressedThisFrame == true) Equip(2);
+            if (PhysicalPilot != null && PhysicalPilot.Settings != null)
+            {
+                if (keys?[PhysicalPilot.Settings.pickupKey].wasPressedThisFrame == true) PhysicalPilot.TryPickup(Time.time);
+                if (keys?[PhysicalPilot.Settings.throwKey].wasPressedThisFrame == true) { TryThrow(Time.time); return; }
+                if (keys?[PhysicalPilot.Settings.stowKey].wasPressedThisFrame == true) PhysicalPilot.ToggleStow(Time.time);
+            }
             if (attack?.WasPressedThisFrame() == true)
                 TryFire(new Ray(view.playerCamera.transform.position, view.playerCamera.transform.forward), Time.time);
+            else if (reloadPressed)
+            {
+                if (Equipped != null && EquippedAmmo >= Equipped.magazineCapacity)
+                    Debug.Log("[PlayerCombat] Incarcator plin.", this);
+                else if (!BeginReload())
+                    Debug.Log("[PlayerCombat] Reload indisponibil: arma lipseste, este ascunsa sau reincarca deja.", this);
+            }
         }
         public bool TryFire(Ray aim, float now)
         {
             Initialize();
-            var weapon = Equipped;
-            if (weapon == null || now < nextShotAt || (TryGetComponent<CombatHealth>(out var health) && health.IsDead)) return false;
+            var instance = EquippedInstance;
+            if (instance == null || instance.IsDispatching || instance.Runtime.State != PhysicalWeaponState.HeldActive ||
+                motor == null || float.IsNaN(now) || float.IsInfinity(now) ||
+                (TryGetComponent<CombatHealth>(out var health) && health.IsDead)) return false;
+            if (EquippedAmmo > 0) instance.CancelReload();
+            if (now < nextShotAt) return false;
+            var weapon = instance.Runtime.Definition;
+            if (EquippedAmmo <= 0)
+            {
+                nextShotAt = now + weapon.shotInterval;
+                DryFireCount++; feedback?.Empty(); return false;
+            }
+            if (!instance.Runtime.TryRecordShot(now)) return false;
             nextShotAt = now + weapon.shotInterval; ShotsFired++;
             if (weapon.kind == WeaponKind.GrenadeLauncher)
             {
@@ -93,11 +148,12 @@ namespace Jimmy.Combat
                 TimeDirector.Moment(CombatMoment.Boost, motor.Velocity.magnitude + weapon.playerRecoil);
             return true;
         }
+        private void OnDisable() => EquippedInstance?.CancelReload();
         public void ConfirmHit()
         {
             feedback?.Hit();
             if (motor == null) motor = GetComponent<RigidbodyMotor>();
-            if (motor.Velocity.magnitude >= tuning.spectacleSpeed)
+            if (motor != null && tuning != null && motor.Velocity.magnitude >= tuning.spectacleSpeed)
                 TimeDirector.Moment(CombatMoment.TraversalHit, motor.Velocity.magnitude);
         }
     }

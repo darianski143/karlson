@@ -62,7 +62,7 @@ namespace Jimmy.Run.Editor
             var spawn = new GameObject("Safe spawn"); spawn.transform.position = playerObject.transform.position; spawn.transform.SetParent(world);
             Box(world, "Start deck", new Vector3(0, -0.5f, 2), new Vector3(18, 1, 20), floor);
             Label(world, "RELAY BREACH", new Vector3(0, 5, 8), 0.17f);
-            Label(world, "GREEN: SAFE  /  CYAN: FAST  /  AMBER: BOOST\nRecover the core. Reach extraction. R / Start retries.", new Vector3(0, 3, 9), 0.065f);
+            Label(world, "GREEN: SAFE  /  CYAN: FAST  /  AMBER: BOOST\nRecover the core. Reach extraction. T / Start retries.", new Vector3(0, 3, 9), 0.065f);
 
             var safe = Route(world, "01 / SAFE — service loop", RouteKind.Safe,
                 "Continuous wide floor with cover. Pistol is enough. Follow green toward the core.",

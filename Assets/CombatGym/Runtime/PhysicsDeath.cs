@@ -6,7 +6,8 @@ namespace Jimmy.Combat
     public sealed class PhysicsDeath : MonoBehaviour
     {
         public bool Activated { get; private set; }
-        public void Activate()
+        public void Activate() => Activate(default);
+        public void Activate(DamageHit hit)
         {
             if (Activated) return;
             Activated = true;
@@ -19,6 +20,11 @@ namespace Jimmy.Combat
             body.angularDamping = settings.corpseAngularDamping;
             body.maxAngularVelocity = settings.corpseMaximumAngularSpeed;
             body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+            Vector3 direction = hit.Direction.sqrMagnitude > 0.0001f ? hit.Direction.normalized : Vector3.up;
+            Vector3 velocity = hit.Impulse;
+            if (velocity.magnitude < settings.minimumDeathVelocity) velocity = direction * settings.minimumDeathVelocity;
+            body.AddForceAtPosition(velocity + Vector3.up * settings.deathLift, hit.Point, ForceMode.VelocityChange);
+            body.WakeUp();
         }
     }
 }
