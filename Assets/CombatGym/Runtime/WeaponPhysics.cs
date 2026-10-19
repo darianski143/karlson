@@ -23,7 +23,10 @@ namespace Jimmy.Combat
             if (health == null || !health.ReceiveDamage(new DamageHit(ImpactDamage(settings, velocity), point, velocity.normalized, owner,
                 cause: DamageCause.GunThrow, impulse: impulse / Mathf.Max(0.1f, mass)))) return false;
             var body = collider.attachedRigidbody;
-            if (body != null && !(health.IsDead && health.GetComponent<PhysicsDeath>() != null))
+            var locomotion = collider.GetComponentInParent<EnemyLocomotion>();
+            if (locomotion != null && !health.IsDead)
+                locomotion.ApplyImpulse(impulse / Mathf.Max(0.1f, locomotion.Body.mass), point); // agent off, body dynamic, then push
+            else if (body != null && !(health.IsDead && health.GetComponent<PhysicsDeath>() != null))
             {
                 if (body.isKinematic && collider.GetComponentInParent<CombatEnemy>() != null)
                 { body.isKinematic = false; body.useGravity = true; }

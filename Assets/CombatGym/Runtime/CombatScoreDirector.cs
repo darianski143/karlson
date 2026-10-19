@@ -53,7 +53,7 @@ namespace Jimmy.Combat
         public void ResetScore() { Total = Streak = 0; lastKill = float.NegativeInfinity; feed.Clear(); }
         internal static void EnemyKilled(CombatHealth victim, DamageHit hit)
         {
-            if (victim.GetComponent<CombatEnemy>() == null || hit.Source == null) return;
+            if ((victim.GetComponent<CombatEnemy>() == null && victim.GetComponent<WillyBossController>() == null) || hit.Source == null) return;
             var player = hit.Source.GetComponentInParent<PlayerCombat>();
             if (player == null || player.gameObject == victim.gameObject) return;
             player.Initialize();

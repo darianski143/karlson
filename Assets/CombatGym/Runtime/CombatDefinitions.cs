@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Jimmy.Combat
 {
     public enum WeaponKind { Pistol, Shotgun, GrenadeLauncher }
-    public enum DamageCause { Bullet, GunThrow, Explosion }
+    public enum DamageCause { Bullet, GunThrow, Explosion, Void } // Void: fell out of the world / kill volume (appended: keeps serialized values)
     public enum CombatMoment { Boost, TraversalHit, ChainExplosion }
     public readonly struct DamageHit
     {

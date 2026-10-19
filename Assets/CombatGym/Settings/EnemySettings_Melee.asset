@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f992ba5a18375a419ea8eb19472a0fc, type: 3}
+  m_Name: EnemySettings_Melee
+  m_EditorClassIdentifier: CombatGym.Runtime::Jimmy.Combat.EnemySettings
+  range: 20
+  windup: 0.3
+  recovery: 0.9
+  damage: 25
+  impulse: 6
+  eyeOffset: {x: 0, y: 0.7, z: 0}
+  visibilityMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  attackKind: 2
+  aimLockDuration: 0.12
+  attackHold: 0.2
+  postAttackPause: 0.25
+  projectileSpeed: 26
+  projectileRadius: 0.15
+  projectileLifetime: 3
+  meleeRange: 2
+  meleeRadius: 0.6
+  pellets: 1
+  spreadDegrees: 0
+  advanceDuringWindup: 1
+  windupMoveScale: 0.7
+  visionConeDegrees: 140
+  proximityRadius: 2.5
+  memoryDuration: 5
+  searchDuration: 3
+  patrolSpeed: 3
+  chaseSpeed: 8.5
+  repositionSpeed: 8.5
+  turnSpeed: 720
+  preferredDistance: 1.2
+  tooCloseDistance: 0
+  strafeDistance: 3.5
+  retreatDistance: 2
+  repositionCooldown: 2.5
+  repositionMaxTime: 1.2
+  strafeWhileEngaged: 0
+  waypointPause: 1
+  idleScanAngle: 60
+  idleScanSpeed: 45
+  stunDamageThreshold: 30
+  stunDuration: 0.6
+  throwStunDuration: 1.2
+  flinchDuration: 0.2
+  knockbackScale: 1.2

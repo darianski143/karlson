@@ -1,3 +1,4 @@
+using Jimmy.Combat;
 using Jimmy.Movement;
 using UnityEngine;
 
@@ -12,6 +13,9 @@ namespace Jimmy.Run
         public string deathReason = "Lost in the coolant void";
         private void OnTriggerEnter(Collider other)
         {
+            // Enemies falling into a kill volume die through CombatHealth (never a bare Destroy), so encounters
+            // and scoring see the death. The player path below is unchanged (motor == flow.player only).
+            if (kind == RunTriggerKind.Kill && EnemyVoidGuard.EnterVoid(other)) return;
             var motor = other.attachedRigidbody != null ? other.attachedRigidbody.GetComponent<RigidbodyMotor>() : null;
             Activate(motor);
         }

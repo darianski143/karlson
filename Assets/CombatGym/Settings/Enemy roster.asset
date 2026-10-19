@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d5d199c6feffab418cdc5d18e36d0b1, type: 3}
+  m_Name: Enemy roster
+  m_EditorClassIdentifier: CombatGym.Runtime::Jimmy.Combat.EnemyRoster
+  melee: {fileID: 6824507786578683354, guid: 67f424f3b67c423438faea5c95345882, type: 3}
+  pistol: {fileID: 5289823345887206491, guid: 7812d01391c8e4a4ab61fe256d60305f, type: 3}
+  shotgun: {fileID: 2387737866511930845, guid: 8b6d7ef5613ad8d4698939ebe959f774, type: 3}

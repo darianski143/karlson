@@ -15,7 +15,9 @@ namespace Jimmy.Movement
         public Vector3 GroundNormal { get; private set; } = Vector3.up;
         public Vector3 Velocity => body.linearVelocity;
         public float PlanarSpeed => Vector3.ProjectOnPlane(Velocity, Vector3.up).magnitude;
-        public float Height => capsule.height;
+        // Safe before Awake (editor gizmos, other scripts' Awake): resolves the collider lazily.
+        public float Height => Capsule != null ? Capsule.height : 0f;
+        private CapsuleCollider Capsule => capsule != null ? capsule : (capsule = GetComponent<CapsuleCollider>());
         public VerticalTraversal Traversal => GetComponent<VerticalTraversal>();
 
         public void DetachGround(float now, float duration)
@@ -49,7 +51,16 @@ namespace Jimmy.Movement
         private float slideRemaining;
         private Vector3 pendingVelocityChange;
 
-        private void Awake() => Initialize();
+        private void Reset()
+        {
+            if (capsule == null) capsule = GetComponent<CapsuleCollider>();
+        }
+
+        private void Awake()
+        {
+            if (capsule == null) capsule = GetComponent<CapsuleCollider>();
+            Initialize();
+        }
 
         public void Initialize()
         {
