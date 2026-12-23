@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54bc9837060d3f647b5bb6b32467c58a, type: 3}
+  m_Name: Bullet effects
+  m_EditorClassIdentifier: CombatGym.Runtime::Jimmy.Combat.BulletEffectsSettings
+  bulletSpeed: 160
+  maxFlightTime: 0.18
+  bulletLength: 1.6
+  bulletWidth: 0.05
+  bulletColor: {r: 6, g: 2.6, b: 0.6, a: 1}
+  enemyBulletColor: {r: 4, g: 0.6, b: 0.4, a: 1}
+  flashSize: 0.3
+  flashDuration: 0.05
+  flashColor: {r: 5, g: 2.6, b: 0.8, a: 1}
+  flashLight: 4
+  muzzleSmoke: 4
+  sparks: 14
+  sparkSpeed: 6
+  sparkColor: {r: 5, g: 2, b: 0.4, a: 1}
+  dust: 5
+  dustSize: 0.22
+  dustColor: {r: 0.55, g: 0.54, b: 0.52, a: 0.5}
+  holeSize: 0.09
+  holeLifetime: 20
+  maximumHoles: 64
+  streak: {fileID: 2100000, guid: 5cb78807cc33c0549a548cee834a32e2, type: 2}
+  glow: {fileID: 2100000, guid: 2ac5cdeaa4272be488af7002570812c7, type: 2}
+  flash: {fileID: 2100000, guid: af8cef6209fc0e542a6d2370584a3adf, type: 2}
+  smoke: {fileID: 2100000, guid: 4fe27901643b1a241be2b30f69e65ac5, type: 2}
+  hole: {fileID: 2100000, guid: 597fa8fdf5f9f9847962fea080512a7e, type: 2}

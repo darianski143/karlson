@@ -16,7 +16,33 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b9f3fc41ab1851f4a8749e5533a9dcef, type: 2}
   - {fileID: 11400000, guid: 6a755f06441757f4b83ccad8e7911ae2, type: 2}
   - {fileID: 11400000, guid: 70f5e8374818871408ccbc8e0638ddbf, type: 2}
+  - {fileID: 11400000, guid: 309ef5db9026e914285faec2e96216a4, type: 2}
   unlockAll: 0
+  viewModelMotion: {fileID: 11400000, guid: e871c3c3378d4d3499bc7a7e43be74e1, type: 2}
+  bulletEffects: {fileID: 11400000, guid: c5c7601740a638a4f8075ea39044148e, type: 2}
+  baseKillPoints: 50
+  slideKillPoints: 100
+  airKillPoints: 75
+  wallrunKillPoints: 125
+  throwKillPoints: 150
+  comboWindow: 2.5
+  comboStep: 0.5
+  maximumCombo: 2
+  feedDuration: 2
+  maximumFeedEntries: 4
+  feedRiseSpeed: 8
+  shotShake: 0.35
+  throwShake: 0.8
+  explosionShake: 1.6
+  shotShakeDuration: 0.09
+  throwShakeDuration: 0.14
+  explosionShakeDuration: 0.3
+  explosionShakeRange: 25
+  shakePosition: 0.025
+  maximumShake: 2
+  emptyClick: {fileID: 0}
+  emptyClickVolume: 0.15
+  emptyFeedbackDuration: 0.4
   cameraIntensity: 0.5
   cameraRecovery: 12
   maximumViewKick: 4

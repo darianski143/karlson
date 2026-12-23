@@ -1,0 +1,1 @@
+{"name":"WeaponVisuals.Editor","rootNamespace":"Jimmy.Weapons.Editor","references":["WeaponVisuals.Runtime","CombatGym.Runtime","FacilityKit.Editor","FacilityKit.Runtime"],"includePlatforms":["Editor"]}

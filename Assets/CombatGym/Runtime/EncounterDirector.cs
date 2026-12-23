@@ -235,12 +235,23 @@ namespace Jimmy.Combat
             foreach (var pair in alive) if (pair.Key != null) pair.Key.Died -= pair.Value;
         }
 
+        private string hudText;
+        private int hudWave = -1, hudHostiles = -1, hudWaveCount = -1;
         private void OnGUI()
         {
             if (!showHud || State == EncounterState.Idle) return;
             string text;
             if (State == EncounterState.Running)
-                text = $"WAVE {WaveIndex + 1}/{waves.Count}   •   HOSTILES {alive.Count + pending.Count}";
+            {
+                int hostiles = alive.Count + pending.Count;
+                // Only rebuild the label when it changes (OnGUI runs several times per frame).
+                if (hudText == null || hudWave != WaveIndex || hudHostiles != hostiles || hudWaveCount != waves.Count)
+                {
+                    hudWave = WaveIndex; hudHostiles = hostiles; hudWaveCount = waves.Count;
+                    hudText = $"WAVE {WaveIndex + 1}/{waves.Count}   •   HOSTILES {hostiles}";
+                }
+                text = hudText;
+            }
             else if (Time.unscaledTime - clearedAt < 2.5f) text = "ARENA CLEARED";
             else return;
             float width = 320, x = (Screen.width - width) / 2;

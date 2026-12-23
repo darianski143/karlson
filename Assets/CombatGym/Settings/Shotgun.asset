@@ -12,16 +12,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b78cf67250d581b46ae1623b6d3c538d, type: 3}
   m_Name: Shotgun
   m_EditorClassIdentifier: CombatGym.Runtime::Jimmy.Combat.WeaponDefinition
+  magazineCapacity: 6
+  viewModelPrefab: {fileID: 4353615816215647171, guid: 224f96cf80c24164795eaddda6523c92, type: 3}
+  bodySize: {x: 0.064, y: 0.22934517, z: 0.82}
+  triggerGuardPivot: {x: 0, y: 0.010921199, z: -0.22433962}
+  viewModelOffset: {x: 0.01, y: -0.02, z: 0.08}
+  viewModelWeight: 1.35
+  flipSpeed: 720
+  roundsPerFlip: 1
+  flipReturnSpeed: 24
+  chamberClip: {fileID: 0}
+  chamberVolume: 0.2
   kind: 1
   displayName: Shotgun
   damage: 12
   shotInterval: 0.75
+  automatic: 0
   range: 100
   pellets: 8
   spreadDegrees: 4
   targetImpulse: 0.7
   playerRecoil: 8
   viewKick: 2
+  fireAnimation: {fileID: 11400000, guid: 7600306421d9e69468b9e9990627fb01, type: 2}
   projectileSpeed: 20
   inheritVelocity: 0.6
   projectileGravity: 20

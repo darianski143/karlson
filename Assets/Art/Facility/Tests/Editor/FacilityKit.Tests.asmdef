@@ -1,0 +1,1 @@
+{"name":"FacilityKit.Tests","references":["FacilityKit.Runtime","FacilityKit.Editor","CombatGym.Runtime","MovementGym.Runtime","Unity.InputSystem"],"includePlatforms":["Editor"],"optionalUnityReferences":["TestAssemblies"]}

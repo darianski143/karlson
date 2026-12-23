@@ -1,0 +1,1 @@
+{"name":"FacilityKit.Editor","rootNamespace":"Jimmy.Facility.Editor","references":["FacilityKit.Runtime","CombatGym.Runtime","MovementGym.Runtime","Unity.AI.Navigation","Unity.InputSystem","Unity.RenderPipelines.Core.Runtime","Unity.RenderPipelines.Universal.Runtime"],"includePlatforms":["Editor"]}

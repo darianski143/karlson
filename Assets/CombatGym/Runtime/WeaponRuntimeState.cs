@@ -47,9 +47,13 @@ namespace Jimmy.Combat
         {
             if (!IsReloading || deltaTime <= 0 || float.IsNaN(deltaTime) || float.IsInfinity(deltaTime)) return 0;
             ReloadDegrees += Definition.flipSpeed * deltaTime;
-            int loaded = 0;
+            int loaded = 0, perFlip = Mathf.Max(1, Definition.roundsPerFlip);
             while (ReloadDegrees >= 360 && MagazineRounds < Definition.magazineCapacity)
-            { ReloadDegrees -= 360; MagazineRounds++; loaded++; }
+            {
+                ReloadDegrees -= 360;
+                int added = Mathf.Min(perFlip, Definition.magazineCapacity - MagazineRounds);
+                MagazineRounds += added; loaded += added;
+            }
             if (MagazineRounds >= Definition.magazineCapacity) CancelReload();
             return loaded;
         }

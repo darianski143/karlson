@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 namespace Jimmy.Combat
 {
@@ -8,6 +9,8 @@ namespace Jimmy.Combat
     }
     public static class WeaponPhysics
     {
+        // Every drawn tracer segment (start = muzzle, end = hit point or max range); for tests and extra effects.
+        public static event Action<Vector3, Vector3> TraceEmitted;
         public static float ImpactDamage(PhysicalWeaponSettings settings, Vector3 velocity)
         {
             float speed = velocity.magnitude;
@@ -46,23 +49,28 @@ namespace Jimmy.Combat
             return Quaternion.LookRotation(forward) *
                 new Vector3(Mathf.Cos(angle) * radius, Mathf.Sin(angle) * radius, 1).normalized;
         }
-        public static ShotReport Hitscan(WeaponDefinition weapon, Ray aim, GameObject owner)
+        // The ray (damage, hit point) always starts at the camera/crosshair; only the visible tracer starts at
+        // tracerOrigin (the weapon's MuzzlePoint) and runs to the crosshair hit point, or to aim range on a miss.
+        public static ShotReport Hitscan(WeaponDefinition weapon, Ray aim, GameObject owner, Vector3? tracerOrigin = null)
         {
+            Vector3 traceStart = tracerOrigin ?? aim.origin;
             int count = weapon.kind == WeaponKind.Shotgun ? Mathf.Max(1, weapon.pellets) : 1;
             int accepted = 0;
             for (int i = 0; i < count; i++)
             {
                 Vector3 direction = PelletDirection(aim.direction, i, count, weapon.spreadDegrees);
                 Vector3 end = aim.origin + direction * weapon.range;
+                BulletImpact? impact = null;
                 if (CombatQueries.Raycast(new Ray(aim.origin, direction), weapon.range, weapon.hitMask,
                     owner != null ? owner.transform : null, out var hit))
                 {
                     end = hit.point;
                     if (CombatQueries.Deliver(hit.collider, new DamageHit(weapon.damage, hit.point, direction, owner),
                         direction * weapon.targetImpulse)) accepted++;
-                    CombatEffects.Instance?.Impact(hit.point);
+                    impact = new BulletImpact(hit.point, hit.normal, direction, hit.collider);
                 }
-                CombatEffects.Instance?.Trace(aim.origin, end);
+                if (CombatEffects.Instance != null) CombatEffects.Instance.Shot(traceStart, end, impact, count > 1 ? 0.35f : 1f);
+                TraceEmitted?.Invoke(traceStart, end);
             }
             return new ShotReport(count, accepted);
         }

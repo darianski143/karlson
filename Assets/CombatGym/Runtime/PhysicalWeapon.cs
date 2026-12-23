@@ -2,6 +2,9 @@ using System;
 using UnityEngine;
 namespace Jimmy.Combat
 {
+    // Implemented by the visual prefab (Jimmy.Weapons.WeaponSockets) so combat code can find the barrel exit.
+    public interface IWeaponMuzzle { Transform Muzzle { get; } }
+
     [DefaultExecutionOrder(200)]
     [RequireComponent(typeof(Rigidbody), typeof(BoxCollider))]
     public sealed class PhysicalWeapon : MonoBehaviour
@@ -32,11 +35,9 @@ namespace Jimmy.Combat
         {
             if (!IsReady || Runtime.State != PhysicalWeaponState.HeldActive) return;
             int loaded = Runtime.AdvanceReload(deltaTime);
-            for (int i = 0; i < loaded; i++)
-            {
-                GetComponentInParent<CombatFeedback>()?.Chambered(Runtime.Definition);
-                RoundChambered?.Invoke(this);
-            }
+            // One mechanism click per completed flip, one event per chambered round.
+            if (loaded > 0) GetComponentInParent<CombatFeedback>()?.Chambered(Runtime.Definition);
+            for (int i = 0; i < loaded; i++) RoundChambered?.Invoke(this);
             if (Runtime.State != PhysicalWeaponState.HeldActive) return;
             var offset = Runtime.IsReloading ? Quaternion.AngleAxis(Runtime.ReloadDegrees, Vector3.right) : Quaternion.identity;
             var desiredRotation = idleLocalRotation * offset;
@@ -54,6 +55,35 @@ namespace Jimmy.Combat
         private void LateUpdate() => TickReload(Time.deltaTime);
         private void OnDisable() => CancelReload();
         internal bool IsDispatching => dispatching;
+        public WeaponFireAnimator FireAnimator { get; private set; }
+        // Hand position at rest, in the space of the held weapon's parent: pivot of the fire animation.
+        public Vector3 HeldGripPoint => idleLocalPosition + idleLocalRotation * (Runtime != null ? Runtime.Definition.triggerGuardPivot : Vector3.zero);
+        private IWeaponMuzzle muzzleSocket;
+        private bool muzzleSearched;
+        // Barrel exit in this weapon's local space: the model's MuzzlePoint, else the front face of the physical box.
+        public Vector3 MuzzleLocalPoint
+        {
+            get
+            {
+                if (!muzzleSearched) { muzzleSocket = GetComponentInChildren<IWeaponMuzzle>(true); muzzleSearched = true; }
+                var muzzle = muzzleSocket as UnityEngine.Object != null ? muzzleSocket.Muzzle : null;
+                if (muzzle != null) return transform.InverseTransformPoint(muzzle.position);
+                return new Vector3(0f, 0f, Runtime != null ? Runtime.Definition.bodySize.z * 0.5f : 0.3f);
+            }
+        }
+
+        // World muzzle position. While held it uses the rest pose, so a shot that interrupts the flip reload
+        // (or the return blend after it) still draws its tracer from where the barrel settles, not mid-spin.
+        public Vector3 MuzzlePosition
+        {
+            get
+            {
+                var local = MuzzleLocalPoint;
+                if (Runtime != null && Runtime.State == PhysicalWeaponState.HeldActive && transform.parent != null)
+                    return transform.parent.TransformPoint(idleLocalPosition + idleLocalRotation * Vector3.Scale(local, transform.localScale));
+                return transform.TransformPoint(local);
+            }
+        }
         public void Initialize(PhysicalWeaponSettings settings, WeaponDefinition definition = null)
         {
             if (Runtime != null) throw new InvalidOperationException("Physical weapon already initialized.");
@@ -66,6 +96,9 @@ namespace Jimmy.Combat
             Body.position = settings.homePosition;
             var pickup = GetComponent<WeaponPickup>() ?? gameObject.AddComponent<WeaponPickup>();
             pickup.weapon = Runtime.Definition; pickup.physicalWeapon = this;
+            FireAnimator = GetComponent<WeaponFireAnimator>();
+            if (FireAnimator == null) FireAnimator = gameObject.AddComponent<WeaponFireAnimator>();
+            FireAnimator.Bind(this);
         }
         public bool IsHeldBy(PhysicalPistolPilot owner) => IsReady && owner != null &&
             Runtime.OwnerId == owner.OwnerId;
@@ -99,8 +132,10 @@ namespace Jimmy.Combat
             Body.interpolation = RigidbodyInterpolation.None;
             Body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
             Body.isKinematic = true; Body.useGravity = false;
-            transform.SetParent(owner.View.playerCamera.transform, false);
-            transform.localPosition = Settings.heldPosition;
+            var camera = owner.View.playerCamera.transform;
+            var rig = ViewModelRig.Ensure(camera, owner.gameObject);
+            transform.SetParent(rig != null ? rig.transform : camera, false);
+            transform.localPosition = Settings.heldPosition + Runtime.Definition.viewModelOffset;
             transform.localRotation = Quaternion.Euler(Settings.heldEuler);
             idleLocalRotation = transform.localRotation; idleLocalPosition = transform.localPosition;
             foreach (var mesh in visuals) if (mesh != null) mesh.enabled = visible;

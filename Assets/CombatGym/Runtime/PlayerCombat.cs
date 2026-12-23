@@ -98,13 +98,15 @@ namespace Jimmy.Combat
             if (keys?.digit1Key.wasPressedThisFrame == true) Equip(0);
             if (keys?.digit2Key.wasPressedThisFrame == true) Equip(1);
             if (keys?.digit3Key.wasPressedThisFrame == true) Equip(2);
+            if (keys?.digit4Key.wasPressedThisFrame == true) Equip(3);
             if (PhysicalPilot != null && PhysicalPilot.Settings != null)
             {
                 if (keys?[PhysicalPilot.Settings.pickupKey].wasPressedThisFrame == true) PhysicalPilot.TryPickup(Time.time);
                 if (keys?[PhysicalPilot.Settings.throwKey].wasPressedThisFrame == true) { TryThrow(Time.time); return; }
                 if (keys?[PhysicalPilot.Settings.stowKey].wasPressedThisFrame == true) PhysicalPilot.ToggleStow(Time.time);
             }
-            if (attack?.WasPressedThisFrame() == true)
+            bool held = Equipped != null && Equipped.automatic && attack?.IsPressed() == true;
+            if (attack?.WasPressedThisFrame() == true || held)
                 TryFire(new Ray(view.playerCamera.transform.position, view.playerCamera.transform.forward), Time.time);
             else if (reloadPressed)
             {
@@ -138,12 +140,17 @@ namespace Jimmy.Combat
             }
             else
             {
-                var report = WeaponPhysics.Hitscan(weapon, aim, gameObject);
+                var report = WeaponPhysics.Hitscan(weapon, aim, gameObject, instance.MuzzlePosition);
                 LastPelletHits = report.DamageHits;
                 if (report.DamageHits > 0) ConfirmHit();
             }
             motor.AddVelocityChange(-aim.direction.normalized * weapon.playerRecoil);
             feedback?.Fired(weapon.viewKick);
+            var bullets = CombatEffects.Instance != null ? CombatEffects.Instance.Bullets : null;
+            if (bullets != null)
+                bullets.Muzzle(instance, weapon.fireAnimation != null ? weapon.fireAnimation.flashSize : 1f,
+                    weapon.fireAnimation != null ? weapon.fireAnimation.smoke : 1f);
+            if (instance.FireAnimator != null) instance.FireAnimator.Fire(gameObject, feedback, motor.Velocity);
             if (weapon.kind == WeaponKind.Shotgun && -aim.direction.y * weapon.playerRecoil > 0)
                 TimeDirector.Moment(CombatMoment.Boost, motor.Velocity.magnitude + weapon.playerRecoil);
             return true;

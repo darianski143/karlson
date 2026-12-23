@@ -24,9 +24,28 @@ namespace Jimmy.Combat
             }
             active.Add(new Effect { obj = obj, expires = Time.time + duration });
         }
+        private BulletEffects bullets;
+        // Null until the tuning has bullet effects assigned; then the placeholders below are no longer used for shots.
+        public BulletEffects Bullets
+        {
+            get
+            {
+                if (bullets == null && settings != null && settings.bulletEffects != null && settings.bulletEffects.streak != null)
+                    bullets = BulletEffects.Create(transform, settings.bulletEffects);
+                return bullets;
+            }
+        }
+        // One bullet from the muzzle to `end`; the impact plays when the visible bullet gets there.
+        public void Shot(Vector3 start, Vector3 end, BulletImpact? impact, float share)
+        {
+            if (Bullets != null) { Bullets.Fire(start, end, impact, false, share); return; }
+            if (impact.HasValue) Impact(impact.Value.Point);
+            Trace(start, end);
+        }
         public void Trace(Vector3 start, Vector3 end)
         {
             if (settings == null) return;
+            if (Bullets != null) { Bullets.Fire(start, end, null, true, 1f); return; }
             var obj = new GameObject("Combat tracer"); var line = obj.AddComponent<LineRenderer>();
             line.positionCount = 2; line.SetPosition(0, start); line.SetPosition(1, end);
             line.startWidth = line.endWidth = settings.tracerWidth;
@@ -41,7 +60,12 @@ namespace Jimmy.Combat
             obj.GetComponent<Renderer>().sharedMaterial = material;
             Track(obj, lifetime);
         }
-        public void Impact(Vector3 point) { if (settings != null) Sphere(point, settings.impactSize, settings.impactMaterial, settings.impactDuration); }
+        public void Impact(Vector3 point)
+        {
+            if (settings == null) return;
+            if (Bullets != null) { Bullets.Impact(new BulletImpact(point, Vector3.zero, Vector3.zero, null)); return; }
+            Sphere(point, settings.impactSize, settings.impactMaterial, settings.impactDuration);
+        }
         public void Explosion(Vector3 point, float radius) { if (settings != null) Sphere(point, radius, settings.explosionMaterial, settings.explosionFlashDuration); }
         private void Update()
         {
@@ -56,6 +80,8 @@ namespace Jimmy.Combat
         {
             foreach (var effect in active) if (effect.obj != null) Destroy(effect.obj);
             active.Clear(); if (Instance == this) Instance = null;
+            if (bullets != null) Destroy(bullets.gameObject);
+            bullets = null;
         }
     }
 }

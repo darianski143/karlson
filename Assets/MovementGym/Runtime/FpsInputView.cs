@@ -12,6 +12,9 @@ namespace Jimmy.Movement
         public InputActionAsset ActiveActions => actions;
         public bool InputCaptured => captured && !waitingForNeutral;
         public bool WaitingForNeutral => waitingForNeutral;
+        // View angles in degrees (pitch + looking down); read by the procedural viewmodel.
+        public float Yaw => yaw;
+        public float Pitch => pitch;
         public bool externalRespawnControl;
         public bool requireNeutralOnEnable;
         private bool waitingForNeutral;

@@ -6,6 +6,10 @@ namespace Jimmy.Combat
     {
         public WeaponDefinition[] weapons;
         public bool unlockAll;
+        [Tooltip("Procedural sway / bob / recoil of held weapons. Empty = built-in defaults.")]
+        public ViewModelMotionSettings viewModelMotion;
+        [Tooltip("Bullet streaks, muzzle flash, sparks, bullet holes. Empty = old line-and-sphere placeholder.")]
+        public BulletEffectsSettings bulletEffects;
         [Header("Style score")]
         [Min(0)] public int baseKillPoints = 50, slideKillPoints = 100, airKillPoints = 75, wallrunKillPoints = 125, throwKillPoints = 150;
         [Min(0.01f)] public float comboWindow = 2.5f;

@@ -18,7 +18,9 @@ namespace Jimmy.Movement
         // Safe before Awake (editor gizmos, other scripts' Awake): resolves the collider lazily.
         public float Height => Capsule != null ? Capsule.height : 0f;
         private CapsuleCollider Capsule => capsule != null ? capsule : (capsule = GetComponent<CapsuleCollider>());
-        public VerticalTraversal Traversal => GetComponent<VerticalTraversal>();
+        // Queried several times per frame (input, camera, viewmodel, telemetry); cache once found.
+        public VerticalTraversal Traversal => traversal != null ? traversal : (traversal = GetComponent<VerticalTraversal>());
+        private VerticalTraversal traversal;
 
         public void DetachGround(float now, float duration)
         {

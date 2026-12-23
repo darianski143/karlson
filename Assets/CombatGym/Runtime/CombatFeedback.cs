@@ -96,9 +96,27 @@ namespace Jimmy.Combat
             playerCamera.transform.localPosition += appliedPosition;
             lastRotation = playerCamera.transform.localRotation; lastPosition = playerCamera.transform.localPosition;
             hasOffset = true;
-            if (muzzleFlash != null) muzzleFlash.SetActive(Time.unscaledTime < flashUntil);
+            // The particle muzzle flash (BulletEffects) replaces the old sphere.
+            bool particles = CombatEffects.Instance != null && CombatEffects.Instance.Bullets != null;
+            if (muzzleFlash != null) muzzleFlash.SetActive(!particles && Time.unscaledTime < flashUntil);
         }
         private void OnDisable() { RemoveCameraOffset(); kick = shakeStrength = shakeUntil = 0; if (muzzleFlash != null) muzzleFlash.SetActive(false); }
+        // Rebuilt at 10 Hz instead of on every OnGUI call (string formatting there was a steady GC source).
+        private string telemetryText = "";
+        private float nextTelemetryRefresh;
+        private PlayerCombat telemetryCombat;
+        private CombatHealth telemetryHealth;
+        private void RefreshTelemetry()
+        {
+            nextTelemetryRefresh = Time.unscaledTime + 0.1f;
+            if (telemetryCombat == null) telemetryCombat = GetComponent<PlayerCombat>();
+            if (telemetryHealth == null) telemetryHealth = GetComponent<CombatHealth>();
+            var combat = telemetryCombat; var health = telemetryHealth;
+            telemetryText =
+                $"{combat?.Equipped?.displayName} | HP {health?.Health:F0} | Shots {combat?.ShotsFired} | Hits {combat?.LastPelletHits}\n" +
+                $"Time {Time.timeScale:F2} | Fixed step {Time.fixedDeltaTime:F4}s | Ammo {combat?.EquippedAmmo} | Flip {combat?.IsReloading}\n" +
+                "LMB / X: fire | 1 / 2 / 3 / 4 or Next / Previous: equip | E: pickup | R: flip reload | G: throw";
+        }
         private void OnGUI()
         {
             if (settings == null) return;
@@ -108,12 +126,9 @@ namespace Jimmy.Combat
             GUI.color = Color.white;
             if (Time.unscaledTime < emptyUntil) GUI.Label(new Rect(x - 120, y + 24, 280, 24), "EMPTY — FLIP [R] / THROW [G]");
             if (!settings.telemetry) return;
-            var combat = GetComponent<PlayerCombat>(); var health = GetComponent<CombatHealth>();
+            if (Time.unscaledTime >= nextTelemetryRefresh) RefreshTelemetry();
             GUI.Box(new Rect(16, Screen.height - 98, 520, 82), "COMBAT LAB / 03");
-            GUI.Label(new Rect(30, Screen.height - 76, 490, 64),
-                $"{combat?.Equipped?.displayName} | HP {health?.Health:F0} | Shots {combat?.ShotsFired} | Hits {combat?.LastPelletHits}\n" +
-                $"Time {Time.timeScale:F2} | Fixed step {Time.fixedDeltaTime:F4}s | Ammo {combat?.EquippedAmmo} | Flip {combat?.IsReloading}\n" +
-                "LMB / X: fire | 1 / 2 / 3 or Next / Previous: equip | E: pickup | R: flip reload | G: throw");
+            GUI.Label(new Rect(30, Screen.height - 76, 490, 64), telemetryText);
         }
     }
 }
