@@ -26,7 +26,7 @@ namespace Jimmy.Combat
         private sealed class Hole
         {
             public Transform transform; public MeshRenderer renderer; public Collider surface;
-            public Vector3 localPoint, localNormal; public float expires, roll;
+            public Vector3 localPoint, localNormal; public float expires, roll; public bool scorch;
         }
 
         private BulletEffectsSettings s;
@@ -43,7 +43,11 @@ namespace Jimmy.Combat
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
         public int ActiveBullets { get { int n = 0; foreach (var b in bullets) if (b.active) n++; return n; } }
-        public int ActiveHoles { get { int n = 0; foreach (var h in holes) if (h.transform.gameObject.activeSelf) n++; return n; } }
+        public int ActiveHoles => ActiveDecals(false);
+        public int ActiveScorches => ActiveDecals(true);
+        private int ActiveDecals(bool scorch) { int n = 0; foreach (var h in holes) if (h.scorch == scorch && h.transform.gameObject.activeSelf) n++; return n; }
+        // Null when the explosion materials have not been built; CombatEffects then falls back to the old sphere.
+        public ExplosionEffects Explosions { get; private set; }
 
         public static BulletEffects Create(Transform parent, BulletEffectsSettings settings)
         {
@@ -152,6 +156,12 @@ namespace Jimmy.Combat
         private void AddHole(Collider surface, Vector3 point, Vector3 normal, float share)
         {
             if (s.maximumHoles <= 0 || s.hole == null || s.holeSize <= 0f) return;
+            AddDecal(surface, point, normal, s.holeSize * Random.Range(0.8f, 1.2f) * Mathf.Lerp(0.65f, 1f, share), s.hole, s.holeLifetime);
+        }
+
+        internal void AddDecal(Collider surface, Vector3 point, Vector3 normal, float size, Material material, float lifetime)
+        {
+            if (material == null || size <= 0f || s.maximumHoles <= 0) return;
             var body = surface.attachedRigidbody;
             if (body != null && !body.isKinematic) return;             // loose props and thrown weapons stay clean
             Hole h;
@@ -160,14 +170,16 @@ namespace Jimmy.Combat
                 var go = new GameObject("Bullet hole"); go.transform.SetParent(transform, false);
                 go.AddComponent<MeshFilter>().sharedMesh = quad;
                 h = new Hole { transform = go.transform, renderer = go.AddComponent<MeshRenderer>() };
-                h.renderer.sharedMaterial = s.hole; h.renderer.shadowCastingMode = ShadowCastingMode.Off;
+                h.renderer.shadowCastingMode = ShadowCastingMode.Off;
                 holes.Add(h);
             }
             else { h = holes[nextHole % holes.Count]; nextHole++; }
-            h.surface = surface; h.roll = Random.Range(0f, 360f); h.expires = Time.time + s.holeLifetime;
-            h.localPoint = surface.transform.InverseTransformPoint(point + normal * 0.003f);
+            h.scorch = material == s.scorch; h.renderer.sharedMaterial = material;
+            h.renderer.sortingOrder = h.scorch ? -2 : -1;             // decals under smoke and fire, holes over scorch marks
+            h.surface = surface; h.roll = Random.Range(0f, 360f); h.expires = Time.time + lifetime;
+            h.localPoint = surface.transform.InverseTransformPoint(point + normal * (h.scorch ? 0.005f : 0.007f));
             h.localNormal = surface.transform.InverseTransformDirection(normal);
-            h.transform.localScale = Vector3.one * (s.holeSize * Random.Range(0.8f, 1.2f) * Mathf.Lerp(0.65f, 1f, share));
+            h.transform.localScale = Vector3.one * size;
             h.transform.gameObject.SetActive(true);
             Place(h);
         }
@@ -220,6 +232,12 @@ namespace Jimmy.Combat
             flashLight.type = LightType.Point; flashLight.range = 6f; flashLight.color = new Color(1f, 0.65f, 0.3f);
             flashLight.shadows = LightShadows.None; flashLight.enabled = false;
 
+            if (s.fire != null && s.debris != null && s.ring != null)
+            {
+                Explosions = new GameObject("Explosions").AddComponent<ExplosionEffects>();
+                Explosions.transform.SetParent(transform, false); Explosions.Build(s, this);
+            }
+
             quad = new Mesh { name = "Bullet hole quad", hideFlags = HideFlags.DontSave };
             quad.vertices = new[] { new Vector3(-0.5f, -0.5f), new Vector3(-0.5f, 0.5f), new Vector3(0.5f, 0.5f), new Vector3(0.5f, -0.5f) };
             quad.uv = new[] { Vector2.zero, Vector2.up, Vector2.one, Vector2.right };
@@ -241,7 +259,7 @@ namespace Jimmy.Combat
             return line;
         }
 
-        private static ParticleSystem NewSystem(string name, Material material, Transform parent, ParticleSystemSimulationSpace space, int capacity)
+        internal static ParticleSystem NewSystem(string name, Material material, Transform parent, ParticleSystemSimulationSpace space, int capacity)
         {
             var go = new GameObject(name); go.transform.SetParent(parent, false);
             var system = go.AddComponent<ParticleSystem>();
@@ -258,7 +276,7 @@ namespace Jimmy.Combat
             return system;
         }
 
-        private static void Emit(ParticleSystem system, Vector3 position, Vector3 velocity, float size, float lifetime, Color color)
+        internal static void Emit(ParticleSystem system, Vector3 position, Vector3 velocity, float size, float lifetime, Color color)
         {
             // Particle colours are 8-bit: keep the hue in the particle and the HDR brightness in the material.
             float peak = Mathf.Max(1f, color.maxColorComponent);
@@ -269,7 +287,7 @@ namespace Jimmy.Combat
             }, 1);
         }
 
-        private static void Fade(ParticleSystem system, float from, float to)
+        internal static void Fade(ParticleSystem system, float from, float to)
         {
             var gradient = new Gradient();
             gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
@@ -277,13 +295,13 @@ namespace Jimmy.Combat
             var module = system.colorOverLifetime; module.enabled = true; module.color = gradient;
         }
 
-        private static void Grow(ParticleSystem system, float from, float to)
+        internal static void Grow(ParticleSystem system, float from, float to)
         {
             var module = system.sizeOverLifetime; module.enabled = true;
             module.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, from, 1f, to));
         }
 
-        private static void Drag(ParticleSystem system, float drag)
+        internal static void Drag(ParticleSystem system, float drag)
         {
             var module = system.limitVelocityOverLifetime; module.enabled = true;
             module.limit = 1000f; module.dampen = 0f; module.drag = drag;

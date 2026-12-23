@@ -32,8 +32,20 @@ MonoBehaviour:
   holeSize: 0.09
   holeLifetime: 20
   maximumHoles: 64
+  explosionScale: 1
+  fireballs: 20
+  explosionSmoke: 16
+  embers: 50
+  debrisCount: 14
+  explosionLight: 30
+  scorchSize: 0.75
+  scorchLifetime: 45
   streak: {fileID: 2100000, guid: 5cb78807cc33c0549a548cee834a32e2, type: 2}
   glow: {fileID: 2100000, guid: 2ac5cdeaa4272be488af7002570812c7, type: 2}
   flash: {fileID: 2100000, guid: af8cef6209fc0e542a6d2370584a3adf, type: 2}
   smoke: {fileID: 2100000, guid: 4fe27901643b1a241be2b30f69e65ac5, type: 2}
   hole: {fileID: 2100000, guid: 597fa8fdf5f9f9847962fea080512a7e, type: 2}
+  fire: {fileID: 2100000, guid: 8ce78a5b896f25748aa1335cfec25cc9, type: 2}
+  ring: {fileID: 2100000, guid: 0cbdc21b5faf77c438287d8a8a21ff93, type: 2}
+  scorch: {fileID: 2100000, guid: 511cf37bb936a3948aa70251ac561f9f, type: 2}
+  debris: {fileID: 2100000, guid: aa40778113e89244bbcf83a4b911f0f8, type: 2}

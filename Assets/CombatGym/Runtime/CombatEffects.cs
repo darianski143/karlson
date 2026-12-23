@@ -66,7 +66,12 @@ namespace Jimmy.Combat
             if (Bullets != null) { Bullets.Impact(new BulletImpact(point, Vector3.zero, Vector3.zero, null)); return; }
             Sphere(point, settings.impactSize, settings.impactMaterial, settings.impactDuration);
         }
-        public void Explosion(Vector3 point, float radius) { if (settings != null) Sphere(point, radius, settings.explosionMaterial, settings.explosionFlashDuration); }
+        public void Explosion(Vector3 point, float radius)
+        {
+            if (settings == null) return;
+            if (Bullets != null && Bullets.Explosions != null) { Bullets.Explosions.Explode(point, radius); return; }
+            Sphere(point, radius, settings.explosionMaterial, settings.explosionFlashDuration);
+        }
         private void Update()
         {
             for (int i = active.Count - 1; i >= 0; i--)

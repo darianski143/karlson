@@ -25,6 +25,10 @@ namespace Jimmy.Combat.Editor
             settings.flash = settings.flash != null ? settings.flash : Material("Mat_FX_MuzzleFlash", "Tex_FX_MuzzleFlash", 3.5f);
             settings.smoke = settings.smoke != null ? settings.smoke : Material("Mat_FX_Smoke", "Tex_FX_Smoke", 1f);
             settings.hole = settings.hole != null ? settings.hole : Material("Mat_FX_BulletHole", "Tex_FX_BulletHole", 1f);
+            settings.fire = settings.fire != null ? settings.fire : Material("Mat_FX_Fire", "Tex_FX_Fire", 3.2f);
+            settings.ring = settings.ring != null ? settings.ring : Material("Mat_FX_Ring", "Tex_FX_Ring", 1.6f);
+            settings.scorch = settings.scorch != null ? settings.scorch : Material("Mat_FX_Scorch", "Tex_FX_Scorch", 1f);
+            settings.debris = settings.debris != null ? settings.debris : Debris();
             EditorUtility.SetDirty(settings);
             foreach (var guid in AssetDatabase.FindAssets("t:CombatTuning"))
             {
@@ -34,6 +38,17 @@ namespace Jimmy.Combat.Editor
             }
             AssetDatabase.SaveAssets();
             Debug.Log("BULLET_EFFECTS_READY", settings);
+        }
+
+        private static Material Debris()
+        {
+            const string path = Folder + "/Mat_FX_Debris.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material != null) return material;
+            material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            material.SetColor("_BaseColor", new Color(0.13f, 0.13f, 0.14f)); material.SetFloat("_Smoothness", 0.25f);
+            AssetDatabase.CreateAsset(material, path);
+            return material;
         }
 
         private static Material Material(string name, string texture, float brightness)

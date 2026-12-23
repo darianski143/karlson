@@ -35,8 +35,20 @@ namespace Jimmy.Combat
         [Min(0)] public float holeLifetime = 20f;
         [Range(0, 256)] public int maximumHoles = 64;
 
+        [Header("Explosions (grenades, barrels, boss)")]
+        [Tooltip("Visual size only; the damage radius is in the Explosion settings assets.")]
+        [Range(0.2f, 3f)] public float explosionScale = 1f;
+        [Range(0, 60)] public int fireballs = 20;
+        [Range(0, 60)] public int explosionSmoke = 16;
+        [Range(0, 200)] public int embers = 50;
+        [Range(0, 60)] public int debrisCount = 14;
+        [Min(0)] public float explosionLight = 30f;
+        [Tooltip("Scorch mark diameter relative to the blast radius.")]
+        [Range(0, 2)] public float scorchSize = 0.75f;
+        [Min(0)] public float scorchLifetime = 45f;
+
         [Header("Materials (built by Jimmy > Combat > Build Bullet Effects)")]
         public Material streak;
-        public Material glow, flash, smoke, hole;
+        public Material glow, flash, smoke, hole, fire, ring, scorch, debris;
     }
 }

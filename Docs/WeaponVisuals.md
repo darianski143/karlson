@@ -205,4 +205,5 @@ Each `WeaponDefinition.fireAnimation` points at a `WeaponFireAnimation` asset in
 - Impact: sparks, dust and a bullet hole. Holes follow doors, disappear with broken glass, and are skipped on enemies and loose props.
 - Runtime: `BulletEffects` (one shared set of particle systems, pooled bullets and holes), created by `CombatEffects.Bullets`.
 - `Jimmy > Combat > Build Bullet Effects` creates missing materials / links. Without the asset the old line-and-sphere placeholder is used.
-- Explosions still use the old sphere.
+- Explosions (`ExplosionEffects`, same settings asset): flash, fireball, smoke, embers, debris, shock ring, scorch mark and light, scaled by the blast radius and `explosionScale`.
+- Test area: FacilityShowcase > `Explosion Test` (`Jimmy > Environment > Add Explosion Test To Showcase`).

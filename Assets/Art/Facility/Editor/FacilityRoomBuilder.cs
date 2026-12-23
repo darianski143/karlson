@@ -216,6 +216,7 @@ namespace Jimmy.Facility.Editor
             }
 
             EnsureCombatServices(scene);
+            FacilityExplosionTest.Add(scene);
             EditorSceneManager.SaveScene(scene, FacilityPaths.ShowcaseScene);
             AssetDatabase.SaveAssets();
             Debug.Log("FACILITY_SHOWCASE_CREATED " + FacilityPaths.ShowcaseScene);
